@@ -1,8 +1,8 @@
 import { CategoryChip } from '../components/CategoryChip';
 import { MealCard } from '../components/MealCard';
 import { LoadingState, LoadState } from '../components/LoadingState';
-import { DetailPage } from './DetailPage';
-import { StatsPage } from './StatsPage';
+import { DetailPage } from '../views/DetailPage';
+import { StatsPage } from '../views/StatsPage';
 import {
   fetchMealsByArea,
   fetchRandomMeal,
@@ -18,6 +18,7 @@ struct Index {
   @Local randomMealName: string = '正在加载…';
   @Local randomCategory: string = '';
   @Local randomMealId: string = '';
+  @Local randomThumbUrl: string = '';
   @Local listState: LoadState = LoadState.Loading;
   @Local meals: MealSummary[] = [];
   @Local activeTab: number = 0;
@@ -41,6 +42,7 @@ struct Index {
         this.randomMealName = meal.name;
         this.randomCategory = `${meal.category} · ${meal.area}`;
         this.randomMealId = meal.id;
+        this.randomThumbUrl = meal.thumb;
       }
     } catch (e) {
       this.randomMealName = '加载失败';
@@ -64,7 +66,7 @@ struct Index {
   }
 
   @Builder
-  NavDestBuilder(name: string, param: unknown) {
+  NavDestBuilder(name: string, param: Object) {
     if (name === 'DetailPage') {
       DetailPage({ navStack: this.navStack, mealId: param as string })
     } else if (name === 'StatsPage') {
@@ -76,11 +78,19 @@ struct Index {
   RandomCard() {
     Column({ space: 8 }) {
       Row({ space: 12 }) {
-        Column()
-          .width(80)
-          .height(80)
-          .borderRadius(12)
-          .backgroundColor('#E3EDDF')
+        if (this.randomThumbUrl !== '') {
+          Image(this.randomThumbUrl)
+            .width(80)
+            .height(80)
+            .borderRadius(12)
+            .objectFit(ImageFit.Cover)
+        } else {
+          Column()
+            .width(80)
+            .height(80)
+            .borderRadius(12)
+            .backgroundColor('#E3EDDF')
+        }
 
         Column({ space: 4 }) {
           Text('随机推荐')
@@ -183,6 +193,7 @@ struct Index {
                 MealCard({
                   mealName: meal.name,
                   category: meal.category,
+                  thumbUrl: meal.thumb,
                   onTap: () => {
                     this.navStack.pushPath({ name: 'DetailPage', param: meal.id });
                   }

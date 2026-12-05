@@ -2,16 +2,25 @@
 export struct MealCard {
   @Param mealName: string = '';
   @Param category: string = '';
+  @Param thumbUrl: string = '';
   @Param thumbColor: string = '#C8DCC2';
   @Param onTap: () => void = () => {};
 
   build() {
     Column({ space: 8 }) {
-      Column()
-        .width('100%')
-        .height(110)
-        .borderRadius(10)
-        .backgroundColor(this.thumbColor)
+      if (this.thumbUrl !== '') {
+        Image(this.thumbUrl)
+          .width('100%')
+          .height(110)
+          .borderRadius(10)
+          .objectFit(ImageFit.Cover)
+      } else {
+        Column()
+          .width('100%')
+          .height(110)
+          .borderRadius(10)
+          .backgroundColor(this.thumbColor)
+      }
 
       Text(this.mealName)
         .fontSize(13)

@@ -70,7 +70,8 @@ export struct StatsPage {
       const counts = await fetchCategoryMealCounts(this.apiNames);
       const built: CategoryStat[] = [];
       for (let i = 0; i < this.displayNames.length; i++) {
-        built.push({ name: this.displayNames[i], count: counts.get(this.apiNames[i]) ?? 0 });
+        const item: CategoryStat = { name: this.displayNames[i], count: counts.get(this.apiNames[i]) ?? 0 };
+        built.push(item);
       }
       this.stats = built;
       this.loadState = LoadState.Success;
@@ -136,3 +137,4 @@ export struct StatsPage {
     .backgroundColor('#F7F8F5')
   }
 }
+

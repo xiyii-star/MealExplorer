@@ -88,26 +88,26 @@ async function get(url: string): Promise<string> {
   }
 }
 
-export async function fetchMealsByCategory(category: string): Promise<MealSummary[]> {
-  const json = await get(`${BASE_URL}/filter.php?c=${encodeURIComponent(category)}`);
-  const data = JSON.parse(json) as ListApiResponse;
-  return (data.meals ?? []).map((m): MealSummary => ({
+function toSummary(m: RawListItem, category: string): MealSummary {
+  const s: MealSummary = {
     id: m.idMeal,
     name: m.strMeal,
     thumb: m.strMealThumb,
     category: category
-  }));
+  };
+  return s;
+}
+
+export async function fetchMealsByCategory(category: string): Promise<MealSummary[]> {
+  const json = await get(`${BASE_URL}/filter.php?c=${encodeURIComponent(category)}`);
+  const data = JSON.parse(json) as ListApiResponse;
+  return (data.meals ?? []).map((m: RawListItem) => toSummary(m, category));
 }
 
 export async function fetchMealsByArea(area: string): Promise<MealSummary[]> {
   const json = await get(`${BASE_URL}/filter.php?a=${encodeURIComponent(area)}`);
   const data = JSON.parse(json) as ListApiResponse;
-  return (data.meals ?? []).map((m): MealSummary => ({
-    id: m.idMeal,
-    name: m.strMeal,
-    thumb: m.strMealThumb,
-    category: area
-  }));
+  return (data.meals ?? []).map((m: RawListItem) => toSummary(m, area));
 }
 
 export async function fetchRandomMeal(): Promise<MealDetail | null> {
@@ -159,8 +159,11 @@ function parseMealDetail(m: RawDetailItem): MealDetail {
   ];
   const ingredients: Ingredient[] = pairs
     .filter((p: IngredientPair) => p.name.trim() !== '')
-    .map((p: IngredientPair): Ingredient => ({ name: p.name.trim(), measure: p.measure.trim() }));
-  return {
+    .map((p: IngredientPair) => {
+      const ing: Ingredient = { name: p.name.trim(), measure: p.measure.trim() };
+      return ing;
+    });
+  const detail: MealDetail = {
     id: m.idMeal,
     name: m.strMeal,
     category: m.strCategory ?? '',
@@ -170,4 +173,5 @@ function parseMealDetail(m: RawDetailItem): MealDetail {
     ingredients,
     youtubeUrl: m.strYoutube ?? ''
   };
+  return detail;
 }

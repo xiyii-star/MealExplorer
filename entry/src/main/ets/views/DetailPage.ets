@@ -1,28 +1,20 @@
 import { LoadingState, LoadState } from '../components/LoadingState';
-import { fetchMealById, Ingredient, getIngredientThumbUrl } from '../services/MealService';
+import { fetchMealById, Ingredient, areaNameCN, categoryNameCN } from '../services/MealService';
 
 @ComponentV2
 struct IngredientItem {
   @Param name: string = '';
   @Param measure: string = '';
-  @Param thumbUrl: string = '';
 
   build() {
     Column({ space: 4 }) {
-      if (this.thumbUrl !== '') {
-        Image(this.thumbUrl)
-          .width(48)
-          .height(48)
-          .borderRadius(10)
-          .objectFit(ImageFit.Contain)
-          .backgroundColor('#E3EDDF')
-      } else {
-        Column()
-          .width(48)
-          .height(48)
-          .borderRadius(10)
-          .backgroundColor('#E3EDDF')
-      }
+      Text('🥄')
+        .fontSize(28)
+        .width(48)
+        .height(48)
+        .textAlign(TextAlign.Center)
+        .backgroundColor('#E3EDDF')
+        .borderRadius(10)
       Text(this.measure !== '' ? this.measure : ' ')
         .fontSize(11)
         .fontColor('#66705F')
@@ -66,8 +58,8 @@ export struct DetailPage {
       const detail = await fetchMealById(this.mealId);
       if (detail) {
         this.mealName = detail.name;
-        this.category = detail.category;
-        this.area = detail.area;
+        this.category = categoryNameCN(detail.category);
+        this.area = areaNameCN(detail.area);
         this.instructions = detail.instructions;
         this.ingredients = detail.ingredients;
         this.thumbUrl = detail.thumb;
@@ -97,17 +89,24 @@ export struct DetailPage {
         .backgroundColor('#F7F8F5')
       } else {
         Column() {
-          if (this.thumbUrl !== '') {
-            Image(this.thumbUrl)
-              .width('100%')
-              .height(260)
-              .objectFit(ImageFit.Cover)
-          } else {
+          Stack({ alignContent: Alignment.Center }) {
             Column()
               .width('100%')
               .height(260)
               .backgroundColor('#C8DCC2')
+
+            if (this.thumbUrl !== '') {
+              Image(this.thumbUrl)
+                .width('100%')
+                .height(260)
+                .objectFit(ImageFit.Cover)
+            } else {
+              Text('🍽')
+                .fontSize(72)
+            }
           }
+          .width('100%')
+          .height(260)
 
           Scroll() {
             Column({ space: 16 }) {
@@ -136,11 +135,7 @@ export struct DetailPage {
               Grid() {
                 ForEach(this.ingredients, (item: Ingredient) => {
                   GridItem() {
-                    IngredientItem({
-                      name: item.name,
-                      measure: item.measure,
-                      thumbUrl: getIngredientThumbUrl(item.name)
-                    })
+                    IngredientItem({ name: item.name, measure: item.measure })
                   }
                 })
               }

@@ -6,6 +6,8 @@ import { StatsPage } from '../views/StatsPage';
 import {
   fetchMealsByArea,
   fetchRandomMeal,
+  areaEmojiChar,
+  areaNameCN,
   MealSummary,
   MealDetail
 } from '../services/MealService';
@@ -40,7 +42,7 @@ struct Index {
       const meal: MealDetail | null = await fetchRandomMeal();
       if (meal) {
         this.randomMealName = meal.name;
-        this.randomCategory = `${meal.category} · ${meal.area}`;
+        this.randomCategory = `${areaNameCN(meal.category)} · ${areaNameCN(meal.area)}`;
         this.randomMealId = meal.id;
         this.randomThumbUrl = meal.thumb;
       }
@@ -78,19 +80,26 @@ struct Index {
   RandomCard() {
     Column({ space: 8 }) {
       Row({ space: 12 }) {
-        if (this.randomThumbUrl !== '') {
-          Image(this.randomThumbUrl)
-            .width(80)
-            .height(80)
-            .borderRadius(12)
-            .objectFit(ImageFit.Cover)
-        } else {
+        Stack({ alignContent: Alignment.Center }) {
           Column()
             .width(80)
             .height(80)
             .borderRadius(12)
             .backgroundColor('#E3EDDF')
+
+          if (this.randomThumbUrl !== '') {
+            Image(this.randomThumbUrl)
+              .width(80)
+              .height(80)
+              .borderRadius(12)
+              .objectFit(ImageFit.Cover)
+          } else {
+            Text('🍽')
+              .fontSize(36)
+          }
         }
+        .width(80)
+        .height(80)
 
         Column({ space: 4 }) {
           Text('随机推荐')
@@ -188,12 +197,13 @@ struct Index {
           })
         } else {
           Grid() {
-            ForEach(this.meals, (meal: MealSummary) => {
+            ForEach(this.meals, (meal: MealSummary, index: number) => {
               GridItem() {
                 MealCard({
                   mealName: meal.name,
-                  category: meal.category,
+                  category: areaNameCN(meal.category),
                   thumbUrl: meal.thumb,
+                  areaEmoji: areaEmojiChar(this.apiAreas[index % this.apiAreas.length]),
                   onTap: () => {
                     this.navStack.pushPath({ name: 'DetailPage', param: meal.id });
                   }

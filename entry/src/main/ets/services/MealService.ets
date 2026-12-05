@@ -88,6 +88,73 @@ async function get(url: string): Promise<string> {
   }
 }
 
+export function areaNameCN(area: string): string {
+  if (area === 'Chinese') return '中国';
+  if (area === 'Japanese') return '日本';
+  if (area === 'Korean') return '韩国';
+  if (area === 'Indian') return '印度';
+  if (area === 'Thai') return '泰国';
+  if (area === 'Vietnamese') return '越南';
+  if (area === 'American') return '美国';
+  if (area === 'Italian') return '意大利';
+  if (area === 'British') return '英国';
+  if (area === 'French') return '法国';
+  if (area === 'Mexican') return '墨西哥';
+  if (area === 'Spanish') return '西班牙';
+  if (area === 'Greek') return '希腊';
+  if (area === 'Moroccan') return '摩洛哥';
+  if (area === 'Turkish') return '土耳其';
+  if (area === 'Russian') return '俄罗斯';
+  if (area === 'Canadian') return '加拿大';
+  if (area === 'Croatian') return '克罗地亚';
+  if (area === 'Dutch') return '荷兰';
+  if (area === 'Egyptian') return '埃及';
+  if (area === 'Filipino') return '菲律宾';
+  if (area === 'Irish') return '爱尔兰';
+  if (area === 'Jamaican') return '牙买加';
+  if (area === 'Malaysian') return '马来西亚';
+  if (area === 'Polish') return '波兰';
+  if (area === 'Portuguese') return '葡萄牙';
+  return area;
+}
+
+export function categoryNameCN(category: string): string {
+  if (category === 'Beef') return '牛肉';
+  if (category === 'Chicken') return '鸡肉';
+  if (category === 'Dessert') return '甜点';
+  if (category === 'Lamb') return '羊肉';
+  if (category === 'Pasta') return '意面';
+  if (category === 'Seafood') return '海鲜';
+  if (category === 'Vegetarian') return '素食';
+  if (category === 'Vegan') return '纯素';
+  if (category === 'Side') return '配菜';
+  if (category === 'Starter') return '开胃菜';
+  if (category === 'Pork') return '猪肉';
+  if (category === 'Breakfast') return '早餐';
+  if (category === 'Goat') return '山羊';
+  if (category === 'Miscellaneous') return '其他';
+  return category;
+}
+
+export function areaEmojiChar(area: string): string {
+  if (area === 'Chinese') return '🥢';
+  if (area === 'Japanese') return '🍱';
+  if (area === 'Korean') return '🍜';
+  if (area === 'Indian') return '🍛';
+  if (area === 'Thai') return '🌶';
+  if (area === 'Vietnamese') return '🫕';
+  if (area === 'American') return '🍔';
+  if (area === 'Italian') return '🍕';
+  if (area === 'British') return '🫖';
+  if (area === 'French') return '🥐';
+  if (area === 'Mexican') return '🌮';
+  if (area === 'Spanish') return '🥘';
+  if (area === 'Greek') return '🫒';
+  if (area === 'Moroccan') return '🫙';
+  if (area === 'Turkish') return '🥙';
+  return '🍽';
+}
+
 function toSummary(m: RawListItem, category: string): MealSummary {
   const s: MealSummary = {
     id: m.idMeal,
@@ -175,8 +242,3 @@ function parseMealDetail(m: RawDetailItem): MealDetail {
   };
   return detail;
 }
-
-export function getIngredientThumbUrl(name: string): string {
-  return `https://www.themealdb.com/images/ingredients/-Small.png`;
-}
-

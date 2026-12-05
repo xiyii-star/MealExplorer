@@ -8,19 +8,11 @@ interface MockMeal {
   category: string;
 }
 
-@Builder
-function DetailPageBuilder(stack: NavPathStack) {
-  DetailPageEntry({ navStack: stack })
-}
-
-@Builder
-function StatsPageBuilder(stack: NavPathStack) {
-  StatsPageEntry({ navStack: stack })
-}
-
+// ---- 详情页目标页面 ----
 @ComponentV2
-struct DetailPageEntry {
+struct DetailDestination {
   @Param navStack: NavPathStack = new NavPathStack();
+  @Param mealId: string = '';
 
   build() {
     NavDestination() {
@@ -29,21 +21,26 @@ struct DetailPageEntry {
           .width('100%')
           .height(260)
           .backgroundColor('#C8DCC2')
+
         Text('详情页内容将在阶段5接入网络后完善')
           .fontSize(14)
           .fontColor('#66705F')
           .margin({ top: 24 })
+          .width('100%')
+          .textAlign(TextAlign.Center)
       }
       .width('100%')
       .height('100%')
       .backgroundColor('#F7F8F5')
     }
     .title('菜谱详情')
+    .backgroundColor('#F7F8F5')
   }
 }
 
+// ---- 统计页目标页面 ----
 @ComponentV2
-struct StatsPageEntry {
+struct StatsDestination {
   @Param navStack: NavPathStack = new NavPathStack();
 
   build() {
@@ -60,6 +57,7 @@ struct StatsPageEntry {
   }
 }
 
+// ---- 首页 ----
 @Entry
 @ComponentV2
 struct Index {
@@ -84,6 +82,15 @@ struct Index {
   ];
 
   @Builder
+  NavDestBuilder(name: string) {
+    if (name === 'DetailPage') {
+      DetailDestination({ navStack: this.navStack })
+    } else if (name === 'StatsPage') {
+      StatsDestination({ navStack: this.navStack })
+    }
+  }
+
+  @Builder
   RandomCard() {
     Column({ space: 8 }) {
       Row({ space: 12 }) {
@@ -91,21 +98,21 @@ struct Index {
           .width(80)
           .height(80)
           .borderRadius(12)
-          .backgroundColor($r('app.color.accent_muted'))
+          .backgroundColor('#E3EDDF')
 
         Column({ space: 4 }) {
           Text('随机推荐')
             .fontSize(12)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor('#66705F')
           Text(this.randomMealName)
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
+            .fontColor('#232A20')
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           Text(this.randomCategory)
             .fontSize(12)
-            .fontColor($r('app.color.text_secondary'))
+            .fontColor('#66705F')
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
@@ -118,7 +125,7 @@ struct Index {
       Button('换一个食谱')
         .width('100%')
         .height(40)
-        .backgroundColor($r('app.color.accent'))
+        .backgroundColor('#4C7A3F')
         .fontColor('#FFFFFF')
         .fontSize(14)
         .borderRadius(10)
@@ -129,7 +136,7 @@ struct Index {
         })
     }
     .padding(16)
-    .backgroundColor($r('app.color.surface'))
+    .backgroundColor('#FFFFFF')
     .borderRadius(16)
     .width('100%')
     .shadow({ radius: 4, color: '#0D000000', offsetY: 2 })
@@ -142,7 +149,7 @@ struct Index {
         Text('MealExplorer')
           .fontSize(26)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor('#232A20')
           .width('100%')
           .margin({ top: 20 })
 
@@ -151,7 +158,7 @@ struct Index {
         Text('分类浏览')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor('#232A20')
           .width('100%')
 
         List({ space: 8 }) {
@@ -175,7 +182,7 @@ struct Index {
         Text(`${this.currentCategory} 菜谱`)
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_primary'))
+          .fontColor('#232A20')
           .width('100%')
 
         if (this.listState !== LoadState.Success) {
@@ -220,13 +227,13 @@ struct Index {
       Text('分类统计')
         .fontSize(26)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_primary'))
+        .fontColor('#232A20')
         .width('100%')
         .margin({ top: 20 })
 
       Button('查看完整统计图')
         .height(44)
-        .backgroundColor($r('app.color.accent'))
+        .backgroundColor('#4C7A3F')
         .fontColor('#FFFFFF')
         .borderRadius(12)
         .onClick(() => {
@@ -246,7 +253,7 @@ struct Index {
           .fontSize(20)
         Text('首页')
           .fontSize(11)
-          .fontColor(this.activeTab === 0 ? $r('app.color.accent') : $r('app.color.text_secondary'))
+          .fontColor(this.activeTab === 0 ? '#4C7A3F' : '#66705F')
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Center)
@@ -257,7 +264,7 @@ struct Index {
           .fontSize(20)
         Text('统计')
           .fontSize(11)
-          .fontColor(this.activeTab === 1 ? $r('app.color.accent') : $r('app.color.text_secondary'))
+          .fontColor(this.activeTab === 1 ? '#4C7A3F' : '#66705F')
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Center)
@@ -265,7 +272,7 @@ struct Index {
     }
     .width('100%')
     .height(60)
-    .backgroundColor($r('app.color.surface'))
+    .backgroundColor('#FFFFFF')
     .padding({ bottom: 4 })
   }
 
@@ -281,15 +288,9 @@ struct Index {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor($r('app.color.app_background'))
+      .backgroundColor('#F7F8F5')
     }
-    .navDestination((name: string, stack: NavPathStack) => {
-      if (name === 'DetailPage') {
-        DetailPageEntry({ navStack: stack })
-      } else if (name === 'StatsPage') {
-        StatsPageEntry({ navStack: stack })
-      }
-    })
+    .navDestination(this.NavDestBuilder)
     .hideTitleBar(true)
     .hideToolBar(true)
     .mode(NavigationMode.Stack)

@@ -1,9 +1,5 @@
-import { MealCard } from '../components/MealCard';
-
-interface MockIngredient {
-  name: string;
-  measure: string;
-}
+import { LoadingState, LoadState } from '../components/LoadingState';
+import { fetchMealById, Ingredient } from '../services/MealService';
 
 @ComponentV2
 struct IngredientItem {
@@ -38,98 +34,133 @@ struct IngredientItem {
 export struct DetailPage {
   @Param navStack: NavPathStack = new NavPathStack();
   @Param mealId: string = '';
-  @Local mealName: string = '印尼牛肉仁当';
-  @Local category: string = '牛肉';
-  @Local area: string = '马来西亚';
-  @Local instructions: string =
-    '1. 锅中倒油，中火加热，放入牛肉块煎至表面金黄。\n' +
-    '2. 加入香料酱，翻炒约 5 分钟直至香味释出。\n' +
-    '3. 倒入椰浆，大火煮开后转小火慢炖 1.5 小时，期间不时搅拌。\n' +
-    '4. 炖至酱汁浓稠并均匀裹在牛肉上，加盐调味即可。\n' +
-    '5. 配米饭食用风味最佳。';
+  @Local loadState: LoadState = LoadState.Loading;
+  @Local mealName: string = '';
+  @Local category: string = '';
+  @Local area: string = '';
+  @Local instructions: string = '';
+  @Local ingredients: Ingredient[] = [];
+  @Local thumbUrl: string = '';
 
-  private ingredients: MockIngredient[] = [
-    { name: '牛肉', measure: '1千克' },
-    { name: '椰浆', measure: '400毫升' },
-    { name: '香茅', measure: '2根' },
-    { name: '南姜', measure: '3厘米' },
-    { name: '姜黄', measure: '1茶匙' },
-    { name: '干辣椒', measure: '10个' },
-    { name: '大蒜', measure: '4瓣' },
-    { name: '红葱头', measure: '8个' },
-    { name: '生姜', measure: '2厘米' },
-    { name: '盐', measure: '适量' },
-  ];
+  aboutToAppear(): void {
+    this.fetchDetail();
+  }
+
+  private async fetchDetail(): Promise<void> {
+    if (!this.mealId) {
+      this.loadState = LoadState.Empty;
+      return;
+    }
+    this.loadState = LoadState.Loading;
+    try {
+      const detail = await fetchMealById(this.mealId);
+      if (detail) {
+        this.mealName = detail.name;
+        this.category = detail.category;
+        this.area = detail.area;
+        this.instructions = detail.instructions;
+        this.ingredients = detail.ingredients;
+        this.thumbUrl = detail.thumb;
+        this.loadState = LoadState.Success;
+      } else {
+        this.loadState = LoadState.Empty;
+      }
+    } catch (e) {
+      this.loadState = LoadState.Error;
+    }
+  }
 
   build() {
     NavDestination() {
-      Column() {
-        Column()
-          .width('100%')
-          .height(260)
-          .backgroundColor('#C8DCC2')
-
-        Scroll() {
-          Column({ space: 16 }) {
-            Row({ space: 8 }) {
-              Text(this.category)
-                .fontSize(12)
-                .fontColor('#FFFFFF')
-                .backgroundColor('#4C7A3F')
-                .padding({ left: 10, right: 10, top: 4, bottom: 4 })
-                .borderRadius(12)
-              Text(this.area)
-                .fontSize(12)
-                .fontColor('#4C7A3F')
-                .backgroundColor('#E3EDDF')
-                .padding({ left: 10, right: 10, top: 4, bottom: 4 })
-                .borderRadius(12)
+      if (this.loadState !== LoadState.Success) {
+        Column() {
+          LoadingState({
+            state: this.loadState,
+            onRetry: () => {
+              this.fetchDetail();
             }
-            .width('100%')
-
-            Text('食材')
-              .fontSize(16)
-              .fontWeight(FontWeight.Medium)
-              .fontColor('#232A20')
-              .width('100%')
-
-            Grid() {
-              ForEach(this.ingredients, (item: MockIngredient) => {
-                GridItem() {
-                  IngredientItem({ name: item.name, measure: item.measure })
-                }
-              })
-            }
-            .columnsTemplate('1fr 1fr 1fr 1fr 1fr')
-            .columnsGap(8)
-            .rowsGap(8)
-            .width('100%')
-
-            Text('做法')
-              .fontSize(16)
-              .fontWeight(FontWeight.Medium)
-              .fontColor('#232A20')
-              .width('100%')
-
-            Text(this.instructions)
-              .fontSize(14)
-              .fontColor('#3A3A3A')
-              .lineHeight(24)
-              .width('100%')
-
-            Blank().height(32)
-          }
-          .padding({ left: 16, right: 16, top: 16 })
-          .width('100%')
+          })
         }
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .backgroundColor('#F7F8F5')
+      } else {
+        Column() {
+          if (this.thumbUrl !== '') {
+            Image(this.thumbUrl)
+              .width('100%')
+              .height(260)
+              .objectFit(ImageFit.Cover)
+          } else {
+            Column()
+              .width('100%')
+              .height(260)
+              .backgroundColor('#C8DCC2')
+          }
+
+          Scroll() {
+            Column({ space: 16 }) {
+              Row({ space: 8 }) {
+                Text(this.category)
+                  .fontSize(12)
+                  .fontColor('#FFFFFF')
+                  .backgroundColor('#4C7A3F')
+                  .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+                  .borderRadius(12)
+                Text(this.area)
+                  .fontSize(12)
+                  .fontColor('#4C7A3F')
+                  .backgroundColor('#E3EDDF')
+                  .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+                  .borderRadius(12)
+              }
+              .width('100%')
+
+              Text('食材')
+                .fontSize(16)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#232A20')
+                .width('100%')
+
+              Grid() {
+                ForEach(this.ingredients, (item: Ingredient) => {
+                  GridItem() {
+                    IngredientItem({ name: item.name, measure: item.measure })
+                  }
+                })
+              }
+              .columnsTemplate('1fr 1fr 1fr 1fr 1fr')
+              .columnsGap(8)
+              .rowsGap(8)
+              .width('100%')
+
+              Text('做法')
+                .fontSize(16)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#232A20')
+                .width('100%')
+
+              Text(this.instructions)
+                .fontSize(14)
+                .fontColor('#3A3A3A')
+                .lineHeight(24)
+                .width('100%')
+
+              Blank().height(32)
+            }
+            .padding({ left: 16, right: 16, top: 16 })
+            .width('100%')
+          }
+          .layoutWeight(1)
+          .scrollBar(BarState.Off)
+        }
+        .width('100%')
+        .height('100%')
+        .backgroundColor('#F7F8F5')
       }
-      .width('100%')
-      .height('100%')
-      .backgroundColor('#F7F8F5')
     }
-    .title(this.mealName)
+    .title(this.mealName !== '' ? this.mealName : '菜谱详情')
     .backgroundColor('#F7F8F5')
   }
 }

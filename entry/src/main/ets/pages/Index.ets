@@ -1,92 +1,74 @@
 import { CategoryChip } from '../components/CategoryChip';
 import { MealCard } from '../components/MealCard';
 import { LoadingState, LoadState } from '../components/LoadingState';
+import { DetailPage } from './DetailPage';
+import { StatsPage } from './StatsPage';
+import {
+  fetchMealsByArea,
+  fetchRandomMeal,
+  MealSummary,
+  MealDetail
+} from '../services/MealService';
 
-interface MockMeal {
-  id: string;
-  name: string;
-  category: string;
-}
-
-// ---- 详情页目标页面 ----
-@ComponentV2
-struct DetailDestination {
-  @Param navStack: NavPathStack = new NavPathStack();
-  @Param mealId: string = '';
-
-  build() {
-    NavDestination() {
-      Column() {
-        Column()
-          .width('100%')
-          .height(260)
-          .backgroundColor('#C8DCC2')
-
-        Text('详情页内容将在阶段5接入网络后完善')
-          .fontSize(14)
-          .fontColor('#66705F')
-          .margin({ top: 24 })
-          .width('100%')
-          .textAlign(TextAlign.Center)
-      }
-      .width('100%')
-      .height('100%')
-      .backgroundColor('#F7F8F5')
-    }
-    .title('菜谱详情')
-    .backgroundColor('#F7F8F5')
-  }
-}
-
-// ---- 统计页目标页面 ----
-@ComponentV2
-struct StatsDestination {
-  @Param navStack: NavPathStack = new NavPathStack();
-
-  build() {
-    NavDestination() {
-      Text('统计页内容将在阶段5接入网络后完善')
-        .fontSize(14)
-        .fontColor('#66705F')
-        .margin({ top: 32 })
-        .width('100%')
-        .textAlign(TextAlign.Center)
-    }
-    .title('分类统计')
-    .backgroundColor('#F7F8F5')
-  }
-}
-
-// ---- 首页 ----
 @Entry
 @ComponentV2
 struct Index {
   @Local navStack: NavPathStack = new NavPathStack();
-  @Local currentCategory: string = '牛肉';
-  @Local randomMealName: string = '印尼牛肉仁当';
-  @Local randomCategory: string = '牛肉 · 马来西亚';
-  @Local listState: LoadState = LoadState.Success;
+  @Local currentArea: string = '中国菜';
+  @Local randomMealName: string = '正在加载…';
+  @Local randomCategory: string = '';
+  @Local randomMealId: string = '';
+  @Local listState: LoadState = LoadState.Loading;
+  @Local meals: MealSummary[] = [];
   @Local activeTab: number = 0;
 
-  private categories: string[] = [
-    '牛肉', '鸡肉', '甜点', '羊肉', '意面', '海鲜', '素食', '纯素'
+  private areas: string[] = [
+    '中国菜', '日本菜', '韩国菜', '印度菜', '泰国菜', '越南菜', '美国菜', '意大利菜'
+  ];
+  private apiAreas: string[] = [
+    'Chinese', 'Japanese', 'Korean', 'Indian', 'Thai', 'Vietnamese', 'American', 'Italian'
   ];
 
-  private allMeals: MockMeal[] = [
-    { id: '52772', name: '印尼牛肉仁当', category: '牛肉' },
-    { id: '52771', name: '马沙曼咖喱牛肉', category: '牛肉' },
-    { id: '52770', name: '香料肉丸', category: '牛肉' },
-    { id: '52769', name: '惠灵顿牛排', category: '牛肉' },
-    { id: '52768', name: '辣椒肉酱', category: '牛肉' },
-    { id: '52767', name: '牛肉拉面', category: '牛肉' },
-  ];
+  aboutToAppear(): void {
+    this.loadRandom();
+    this.loadMeals(0);
+  }
+
+  private async loadRandom(): Promise<void> {
+    try {
+      const meal: MealDetail | null = await fetchRandomMeal();
+      if (meal) {
+        this.randomMealName = meal.name;
+        this.randomCategory = `${meal.category} · ${meal.area}`;
+        this.randomMealId = meal.id;
+      }
+    } catch (e) {
+      this.randomMealName = '加载失败';
+    }
+  }
+
+  private async loadMeals(areaIndex: number): Promise<void> {
+    this.listState = LoadState.Loading;
+    this.meals = [];
+    try {
+      const list = await fetchMealsByArea(this.apiAreas[areaIndex]);
+      if (list.length === 0) {
+        this.listState = LoadState.Empty;
+      } else {
+        this.meals = list;
+        this.listState = LoadState.Success;
+      }
+    } catch (e) {
+      this.listState = LoadState.Error;
+    }
+  }
 
   @Builder
-  NavDestBuilder(name: string) {
+  NavDestBuilder(name: string, param: unknown) {
     if (name === 'DetailPage') {
-      DetailDestination({ navStack: this.navStack })
+      DetailPage({ navStack: this.navStack, mealId: param as string })
     } else if (name === 'StatsPage') {
-      StatsDestination({ navStack: this.navStack })
+      StatsPage({ navStack: this.navStack })
     }
   }
 
@@ -119,7 +101,9 @@ struct Index {
       }
       .width('100%')
       .onClick(() => {
-        this.navStack.pushPath({ name: 'DetailPage', param: this.allMeals[0].id });
+        if (this.randomMealId) {
+          this.navStack.pushPath({ name: 'DetailPage', param: this.randomMealId });
+        }
       })
 
       Button('换一个食谱')
@@ -130,9 +114,7 @@ struct Index {
         .fontSize(14)
         .borderRadius(10)
         .onClick(() => {
-          const idx = Math.floor(Math.random() * this.allMeals.length);
-          this.randomMealName = this.allMeals[idx].name;
-          this.randomCategory = this.allMeals[idx].category + ' · 随机';
+          this.loadRandom();
         })
     }
     .padding(16)
@@ -155,20 +137,21 @@ struct Index {
 
         this.RandomCard()
 
-        Text('分类浏览')
+        Text('按菜系浏览')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor('#232A20')
           .width('100%')
 
         List({ space: 8 }) {
-          ForEach(this.categories, (cat: string) => {
+          ForEach(this.areas, (area: string, index: number) => {
             ListItem() {
               CategoryChip({
-                label: cat,
-                selected: this.currentCategory === cat,
+                label: area,
+                selected: this.currentArea === area,
                 onTap: (label: string) => {
-                  this.currentCategory = label;
+                  this.currentArea = label;
+                  this.loadMeals(index);
                 }
               })
             }
@@ -179,7 +162,7 @@ struct Index {
         .height(40)
         .width('100%')
 
-        Text(`${this.currentCategory} 菜谱`)
+        Text(`${this.currentArea}菜谱`)
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor('#232A20')
@@ -189,12 +172,13 @@ struct Index {
           LoadingState({
             state: this.listState,
             onRetry: () => {
-              this.listState = LoadState.Success;
+              const idx = this.areas.indexOf(this.currentArea);
+              this.loadMeals(idx >= 0 ? idx : 0);
             }
           })
         } else {
           Grid() {
-            ForEach(this.allMeals, (meal: MockMeal) => {
+            ForEach(this.meals, (meal: MealSummary) => {
               GridItem() {
                 MealCard({
                   mealName: meal.name,

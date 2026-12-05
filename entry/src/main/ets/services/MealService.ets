@@ -175,3 +175,8 @@ function parseMealDetail(m: RawDetailItem): MealDetail {
   };
   return detail;
 }
+
+export function getIngredientThumbUrl(name: string): string {
+  return `https://www.themealdb.com/images/ingredients/-Small.png`;
+}
+

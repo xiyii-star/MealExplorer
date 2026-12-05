@@ -1,19 +1,29 @@
 import { LoadingState, LoadState } from '../components/LoadingState';
-import { fetchMealById, Ingredient } from '../services/MealService';
+import { fetchMealById, Ingredient, getIngredientThumbUrl } from '../services/MealService';
 
 @ComponentV2
 struct IngredientItem {
   @Param name: string = '';
   @Param measure: string = '';
+  @Param thumbUrl: string = '';
 
   build() {
     Column({ space: 4 }) {
-      Column()
-        .width(48)
-        .height(48)
-        .borderRadius(10)
-        .backgroundColor('#E3EDDF')
-      Text(this.measure)
+      if (this.thumbUrl !== '') {
+        Image(this.thumbUrl)
+          .width(48)
+          .height(48)
+          .borderRadius(10)
+          .objectFit(ImageFit.Contain)
+          .backgroundColor('#E3EDDF')
+      } else {
+        Column()
+          .width(48)
+          .height(48)
+          .borderRadius(10)
+          .backgroundColor('#E3EDDF')
+      }
+      Text(this.measure !== '' ? this.measure : ' ')
         .fontSize(11)
         .fontColor('#66705F')
       Text(this.name)
@@ -126,7 +136,11 @@ export struct DetailPage {
               Grid() {
                 ForEach(this.ingredients, (item: Ingredient) => {
                   GridItem() {
-                    IngredientItem({ name: item.name, measure: item.measure })
+                    IngredientItem({
+                      name: item.name,
+                      measure: item.measure,
+                      thumbUrl: getIngredientThumbUrl(item.name)
+                    })
                   }
                 })
               }

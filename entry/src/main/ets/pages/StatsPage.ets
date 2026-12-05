@@ -44,16 +44,16 @@ struct BarItem {
 @ComponentV2
 struct StatsPage {
   @Local stats: CategoryStat[] = [
-    { name: 'Beef', count: 29 },
-    { name: 'Chicken', count: 24 },
-    { name: 'Dessert', count: 21 },
-    { name: 'Pasta', count: 18 },
-    { name: 'Seafood', count: 15 },
-    { name: 'Vegetarian', count: 13 },
-    { name: 'Vegan', count: 11 },
-    { name: 'Lamb', count: 10 },
-    { name: 'Side', count: 9 },
-    { name: 'Starter', count: 8 },
+    { name: '牛肉', count: 29 },
+    { name: '鸡肉', count: 24 },
+    { name: '甜点', count: 21 },
+    { name: '意面', count: 18 },
+    { name: '海鲜', count: 15 },
+    { name: '素食', count: 13 },
+    { name: '纯素', count: 11 },
+    { name: '羊肉', count: 10 },
+    { name: '配菜', count: 9 },
+    { name: '开胃菜', count: 8 },
   ];
 
   private get maxCount(): number {

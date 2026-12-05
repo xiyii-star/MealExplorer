@@ -35,27 +35,27 @@ struct IngredientItem {
 @Entry
 @ComponentV2
 struct DetailPage {
-  @Local mealName: string = 'Beef Rendang';
-  @Local category: string = 'Beef';
-  @Local area: string = 'Malaysian';
+  @Local mealName: string = '印尼牛肉仁当';
+  @Local category: string = '牛肉';
+  @Local area: string = '马来西亚';
   @Local instructions: string =
-    'Heat oil in a large pan over medium-high heat. Add the beef and cook until browned on all sides. ' +
-    'Add the spice paste and cook, stirring frequently, for about 5 minutes until fragrant. ' +
-    'Pour in the coconut milk and bring to a boil. Reduce heat and simmer for 1.5 hours, ' +
-    'stirring occasionally, until the sauce has thickened and coated the beef. ' +
-    'Season with salt to taste and serve with steamed rice.';
+    '1. 锅中倒油，中火加热，放入牛肉块煎至表面金黄。' +
+    '2. 加入香料酱，翻炒约 5 分钟直至香味释出。' +
+    '3. 倒入椰浆，大火煮开后转小火慢炖 1.5 小时，期间不时搅拌。' +
+    '4. 炖至酱汁浓稠并均匀裹在牛肉上，加盐调味即可。' +
+    '5. 配米饭食用风味最佳。';
 
   private ingredients: MockIngredient[] = [
-    { name: 'Beef', measure: '1kg' },
-    { name: 'Coconut Milk', measure: '400ml' },
-    { name: 'Lemongrass', measure: '2 stalks' },
-    { name: 'Galangal', measure: '3cm' },
-    { name: 'Turmeric', measure: '1 tsp' },
-    { name: 'Chilli', measure: '10 dried' },
-    { name: 'Garlic', measure: '4 cloves' },
-    { name: 'Shallots', measure: '8' },
-    { name: 'Ginger', measure: '2cm' },
-    { name: 'Salt', measure: 'to taste' },
+    { name: '牛肉', measure: '1千克' },
+    { name: '椰浆', measure: '400毫升' },
+    { name: '香茅', measure: '2根' },
+    { name: '南姜', measure: '3厘米' },
+    { name: '姜黄', measure: '1茶匙' },
+    { name: '干辣椒', measure: '10个' },
+    { name: '大蒜', measure: '4瓣' },
+    { name: '红葱头', measure: '8个' },
+    { name: '生姜', measure: '2厘米' },
+    { name: '盐', measure: '适量' },
   ];
 
   build() {
@@ -120,7 +120,7 @@ struct DetailPage {
           Text(this.instructions)
             .fontSize(14)
             .fontColor('#3A3A3A')
-            .lineHeight(22)
+            .lineHeight(24)
             .width('100%')
 
           Blank().height(32)

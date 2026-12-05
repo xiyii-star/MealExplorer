@@ -7,20 +7,20 @@ interface MockMeal {
 @Entry
 @ComponentV2
 struct Index {
-  @Local currentCategory: string = 'Beef';
-  @Local randomMealName: string = 'Beef Rendang';
+  @Local currentCategory: string = '牛肉';
+  @Local randomMealName: string = '印尼牛肉仁当';
 
   private categories: string[] = [
-    'Beef', 'Chicken', 'Dessert', 'Lamb', 'Pasta', 'Seafood', 'Vegetarian', 'Vegan'
+    '牛肉', '鸡肉', '甜点', '羊肉', '意面', '海鲜', '素食', '纯素'
   ];
 
   private meals: MockMeal[] = [
-    { id: '1', name: 'Beef Rendang', thumb: '' },
-    { id: '2', name: 'Massaman Beef', thumb: '' },
-    { id: '3', name: 'Spiced Meatballs', thumb: '' },
-    { id: '4', name: 'Beef Wellington', thumb: '' },
-    { id: '5', name: 'Chilli Con Carne', thumb: '' },
-    { id: '6', name: 'Beef Ramen', thumb: '' },
+    { id: '1', name: '印尼牛肉仁当', thumb: '' },
+    { id: '2', name: '马沙曼咖喱牛肉', thumb: '' },
+    { id: '3', name: '香料肉丸', thumb: '' },
+    { id: '4', name: '惠灵顿牛排', thumb: '' },
+    { id: '5', name: '辣椒肉酱', thumb: '' },
+    { id: '6', name: '牛肉拉面', thumb: '' },
   ];
 
   @Builder
@@ -43,7 +43,7 @@ struct Index {
             .fontColor($r('app.color.text_primary'))
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text('Beef · Malaysian')
+          Text('牛肉 · 马来西亚')
             .fontSize(12)
             .fontColor($r('app.color.text_secondary'))
         }

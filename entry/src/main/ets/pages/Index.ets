@@ -1,7 +1,11 @@
+import { MealCard } from '../components/MealCard';
+import { CategoryChip } from '../components/CategoryChip';
+import { LoadingState, LoadState } from '../components/LoadingState';
+
 interface MockMeal {
   id: string;
   name: string;
-  thumb: string;
+  category: string;
 }
 
 @Entry
@@ -9,19 +13,25 @@ interface MockMeal {
 struct Index {
   @Local currentCategory: string = '牛肉';
   @Local randomMealName: string = '印尼牛肉仁当';
+  @Local randomCategory: string = '牛肉 · 马来西亚';
+  @Local listState: LoadState = LoadState.Success;
 
   private categories: string[] = [
     '牛肉', '鸡肉', '甜点', '羊肉', '意面', '海鲜', '素食', '纯素'
   ];
 
-  private meals: MockMeal[] = [
-    { id: '1', name: '印尼牛肉仁当', thumb: '' },
-    { id: '2', name: '马沙曼咖喱牛肉', thumb: '' },
-    { id: '3', name: '香料肉丸', thumb: '' },
-    { id: '4', name: '惠灵顿牛排', thumb: '' },
-    { id: '5', name: '辣椒肉酱', thumb: '' },
-    { id: '6', name: '牛肉拉面', thumb: '' },
+  private allMeals: MockMeal[] = [
+    { id: '1', name: '印尼牛肉仁当', category: '牛肉' },
+    { id: '2', name: '马沙曼咖喱牛肉', category: '牛肉' },
+    { id: '3', name: '香料肉丸', category: '牛肉' },
+    { id: '4', name: '惠灵顿牛排', category: '牛肉' },
+    { id: '5', name: '辣椒肉酱', category: '牛肉' },
+    { id: '6', name: '牛肉拉面', category: '牛肉' },
   ];
+
+  private get filteredMeals(): MockMeal[] {
+    return this.allMeals;
+  }
 
   @Builder
   RandomCard() {
@@ -43,7 +53,7 @@ struct Index {
             .fontColor($r('app.color.text_primary'))
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text('牛肉 · 马来西亚')
+          Text(this.randomCategory)
             .fontSize(12)
             .fontColor($r('app.color.text_secondary'))
         }
@@ -60,7 +70,9 @@ struct Index {
         .fontSize(14)
         .borderRadius(10)
         .onClick(() => {
-          this.randomMealName = this.meals[Math.floor(Math.random() * this.meals.length)].name;
+          const idx = Math.floor(Math.random() * this.allMeals.length);
+          this.randomMealName = this.allMeals[idx].name;
+          this.randomCategory = this.allMeals[idx].category + ' · 随机';
         })
     }
     .padding(16)
@@ -71,19 +83,17 @@ struct Index {
   }
 
   @Builder
-  CategoryChips() {
+  CategoryRow() {
     List({ space: 8 }) {
       ForEach(this.categories, (cat: string) => {
         ListItem() {
-          Text(cat)
-            .fontSize(13)
-            .fontColor(this.currentCategory === cat ? '#FFFFFF' : $r('app.color.text_primary'))
-            .backgroundColor(this.currentCategory === cat ? $r('app.color.accent') : $r('app.color.surface'))
-            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-            .borderRadius(20)
-            .onClick(() => {
-              this.currentCategory = cat;
-            })
+          CategoryChip({
+            label: cat,
+            selected: this.currentCategory === cat,
+            onTap: (label: string) => {
+              this.currentCategory = label;
+            }
+          })
         }
       })
     }
@@ -94,40 +104,31 @@ struct Index {
   }
 
   @Builder
-  MealGrid() {
-    Grid() {
-      ForEach(this.meals, (meal: MockMeal) => {
-        GridItem() {
-          Column({ space: 8 }) {
-            Column()
-              .width('100%')
-              .height(110)
-              .borderRadius(10)
-              .backgroundColor($r('app.color.accent_muted'))
-
-            Text(meal.name)
-              .fontSize(13)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.text_primary'))
-              .maxLines(2)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .width('100%')
-
-            Text(this.currentCategory)
-              .fontSize(11)
-              .fontColor($r('app.color.text_secondary'))
-              .width('100%')
-          }
-          .padding(10)
-          .backgroundColor($r('app.color.surface'))
-          .borderRadius(12)
+  MealGridContent() {
+    if (this.listState !== LoadState.Success) {
+      LoadingState({
+        state: this.listState,
+        onRetry: () => {
+          this.listState = LoadState.Success;
         }
       })
+    } else {
+      Grid() {
+        ForEach(this.filteredMeals, (meal: MockMeal) => {
+          GridItem() {
+            MealCard({
+              mealName: meal.name,
+              category: meal.category,
+              onTap: () => {}
+            })
+          }
+        })
+      }
+      .columnsTemplate('1fr 1fr')
+      .columnsGap(12)
+      .rowsGap(12)
+      .width('100%')
     }
-    .columnsTemplate('1fr 1fr')
-    .columnsGap(12)
-    .rowsGap(12)
-    .width('100%')
   }
 
   @Builder
@@ -178,7 +179,7 @@ struct Index {
             .fontColor($r('app.color.text_primary'))
             .width('100%')
 
-          this.CategoryChips()
+          this.CategoryRow()
 
           Text(`${this.currentCategory} 菜谱`)
             .fontSize(15)
@@ -186,7 +187,7 @@ struct Index {
             .fontColor($r('app.color.text_primary'))
             .width('100%')
 
-          this.MealGrid()
+          this.MealGridContent()
         }
         .padding({ left: 16, right: 16 })
         .width('100%')

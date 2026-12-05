@@ -1,3 +1,5 @@
+import { MealCard } from '../components/MealCard';
+
 interface MockIngredient {
   name: string;
   measure: string;
@@ -32,17 +34,18 @@ struct IngredientItem {
   }
 }
 
-@Entry
 @ComponentV2
-struct DetailPage {
+export struct DetailPage {
+  @Param navStack: NavPathStack = new NavPathStack();
+  @Param mealId: string = '';
   @Local mealName: string = '印尼牛肉仁当';
   @Local category: string = '牛肉';
   @Local area: string = '马来西亚';
   @Local instructions: string =
-    '1. 锅中倒油，中火加热，放入牛肉块煎至表面金黄。' +
-    '2. 加入香料酱，翻炒约 5 分钟直至香味释出。' +
-    '3. 倒入椰浆，大火煮开后转小火慢炖 1.5 小时，期间不时搅拌。' +
-    '4. 炖至酱汁浓稠并均匀裹在牛肉上，加盐调味即可。' +
+    '1. 锅中倒油，中火加热，放入牛肉块煎至表面金黄。\n' +
+    '2. 加入香料酱，翻炒约 5 分钟直至香味释出。\n' +
+    '3. 倒入椰浆，大火煮开后转小火慢炖 1.5 小时，期间不时搅拌。\n' +
+    '4. 炖至酱汁浓稠并均匀裹在牛肉上，加盐调味即可。\n' +
     '5. 配米饭食用风味最佳。';
 
   private ingredients: MockIngredient[] = [
@@ -59,80 +62,74 @@ struct DetailPage {
   ];
 
   build() {
-    Column() {
-      Column()
-        .width('100%')
-        .height(260)
-        .backgroundColor('#C8DCC2')
+    NavDestination() {
+      Column() {
+        Column()
+          .width('100%')
+          .height(260)
+          .backgroundColor('#C8DCC2')
 
-      Scroll() {
-        Column({ space: 16 }) {
-          Row() {
-            Column({ space: 4 }) {
-              Text(this.mealName)
-                .fontSize(22)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#232A20')
-              Row({ space: 8 }) {
-                Text(this.category)
-                  .fontSize(12)
-                  .fontColor('#FFFFFF')
-                  .backgroundColor('#4C7A3F')
-                  .padding({ left: 10, right: 10, top: 4, bottom: 4 })
-                  .borderRadius(12)
-                Text(this.area)
-                  .fontSize(12)
-                  .fontColor('#4C7A3F')
-                  .backgroundColor('#E3EDDF')
-                  .padding({ left: 10, right: 10, top: 4, bottom: 4 })
-                  .borderRadius(12)
-              }
+        Scroll() {
+          Column({ space: 16 }) {
+            Row({ space: 8 }) {
+              Text(this.category)
+                .fontSize(12)
+                .fontColor('#FFFFFF')
+                .backgroundColor('#4C7A3F')
+                .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+                .borderRadius(12)
+              Text(this.area)
+                .fontSize(12)
+                .fontColor('#4C7A3F')
+                .backgroundColor('#E3EDDF')
+                .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+                .borderRadius(12)
             }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
+            .width('100%')
+
+            Text('食材')
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#232A20')
+              .width('100%')
+
+            Grid() {
+              ForEach(this.ingredients, (item: MockIngredient) => {
+                GridItem() {
+                  IngredientItem({ name: item.name, measure: item.measure })
+                }
+              })
+            }
+            .columnsTemplate('1fr 1fr 1fr 1fr 1fr')
+            .columnsGap(8)
+            .rowsGap(8)
+            .width('100%')
+
+            Text('做法')
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#232A20')
+              .width('100%')
+
+            Text(this.instructions)
+              .fontSize(14)
+              .fontColor('#3A3A3A')
+              .lineHeight(24)
+              .width('100%')
+
+            Blank().height(32)
           }
+          .padding({ left: 16, right: 16, top: 16 })
           .width('100%')
-
-          Text('食材')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#232A20')
-            .width('100%')
-
-          Grid() {
-            ForEach(this.ingredients, (item: MockIngredient) => {
-              GridItem() {
-                IngredientItem({ name: item.name, measure: item.measure })
-              }
-            })
-          }
-          .columnsTemplate('1fr 1fr 1fr 1fr 1fr')
-          .columnsGap(8)
-          .rowsGap(8)
-          .width('100%')
-
-          Text('做法')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#232A20')
-            .width('100%')
-
-          Text(this.instructions)
-            .fontSize(14)
-            .fontColor('#3A3A3A')
-            .lineHeight(24)
-            .width('100%')
-
-          Blank().height(32)
         }
-        .padding({ left: 16, right: 16, top: 16 })
-        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
       }
-      .layoutWeight(1)
-      .scrollBar(BarState.Off)
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#F7F8F5')
     }
-    .width('100%')
-    .height('100%')
+    .title(this.mealName)
     .backgroundColor('#F7F8F5')
   }
 }

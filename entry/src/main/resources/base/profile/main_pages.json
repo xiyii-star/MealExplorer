@@ -1,7 +1,5 @@
 {
   "src": [
-    "pages/Index",
-    "pages/DetailPage",
-    "pages/StatsPage"
+    "pages/Index"
   ]
 }

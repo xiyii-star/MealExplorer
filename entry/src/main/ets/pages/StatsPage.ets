@@ -68,10 +68,11 @@ export struct StatsPage {
     this.loadState = LoadState.Loading;
     try {
       const counts = await fetchCategoryMealCounts(this.apiNames);
-      this.stats = this.displayNames.map((name, i) => ({
-        name,
-        count: counts.get(this.apiNames[i]) ?? 0
-      }));
+      const built: CategoryStat[] = [];
+      for (let i = 0; i < this.displayNames.length; i++) {
+        built.push({ name: this.displayNames[i], count: counts.get(this.apiNames[i]) ?? 0 });
+      }
+      this.stats = built;
       this.loadState = LoadState.Success;
     } catch (e) {
       this.loadState = LoadState.Error;
@@ -79,7 +80,13 @@ export struct StatsPage {
   }
 
   private get maxCount(): number {
-    return this.stats.reduce((max, s) => Math.max(max, s.count), 1);
+    let max = 1;
+    for (const s of this.stats) {
+      if (s.count > max) {
+        max = s.count;
+      }
+    }
+    return max;
   }
 
   build() {

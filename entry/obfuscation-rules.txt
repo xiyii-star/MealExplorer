@@ -1,0 +1,9 @@
+# Define project specific obfuscation rules here.
+# Obfuscation is disabled for this debug-stage course project.
+-keep-property-name
+  idMeal
+  strMeal
+  strCategory
+  strArea
+  strInstructions
+  strMealThumb

@@ -1,0 +1,13 @@
+{
+  "string": [
+    { "name": "app_name", "value": "MealExplorer" },
+    { "name": "module_desc", "value": "随机食谱探索应用" },
+    { "name": "EntryAbility_desc", "value": "随机食谱探索应用入口" },
+    { "name": "home_title", "value": "随机食谱" },
+    { "name": "home_subtitle", "value": "MealExplorer · HarmonyOS" },
+    { "name": "home_card_title", "value": "食谱卡片占位" },
+    { "name": "home_card_subtitle", "value": "阶段 0：工程骨架已就绪" },
+    { "name": "home_confirm", "value": "确认骨架" },
+    { "name": "home_confirmed", "value": "骨架已确认" }
+  ]
+}

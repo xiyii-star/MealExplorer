@@ -1,0 +1,11 @@
+/oh_modules/
+/entry/oh_modules/
+/.hvigor/
+/entry/.hvigor/
+/.idea/
+/.vscode/
+/build/
+/entry/build/
+/local/
+*.log
+*.zip

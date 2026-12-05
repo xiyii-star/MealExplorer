@@ -1,0 +1,10 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "mealexplorer",
+  "version": "1.0.0",
+  "description": "基于 TheMealDB 的随机食谱探索应用",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

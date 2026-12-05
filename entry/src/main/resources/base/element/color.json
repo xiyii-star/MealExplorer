@@ -1,0 +1,11 @@
+{
+  "color": [
+    { "name": "start_window_background", "value": "#F7F8F5" },
+    { "name": "app_background", "value": "#F7F8F5" },
+    { "name": "surface", "value": "#FFFFFF" },
+    { "name": "text_primary", "value": "#232A20" },
+    { "name": "text_secondary", "value": "#66705F" },
+    { "name": "accent", "value": "#4C7A3F" },
+    { "name": "accent_muted", "value": "#E3EDDF" }
+  ]
+}
